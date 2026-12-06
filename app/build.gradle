@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.jinay.serve'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.jinay.serve'
+        minSdk 24
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+    }
+
+    // Same signing key every build, so a new version installs over the old one and keeps the café's data.
+    signingConfigs {
+        serve {
+            storeFile file('serve.keystore')
+            storePassword 'servepos'
+            keyAlias 'serve'
+            keyPassword 'servepos'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.serve }
+        debug { signingConfig signingConfigs.serve }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
